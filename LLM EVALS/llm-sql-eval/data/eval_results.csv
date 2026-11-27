@@ -1,0 +1,640 @@
+model,provider,model_id,id,difficulty,correct,reason,generation_latency,execution_latency,sql
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,1,hard,True,match,1.9874863000004552,0.1619998999958625,"SELECT SUM(match_runs) * 1.0 / (SELECT COUNT(*) FROM matches) AS avg_runs_per_match
+FROM (
+  SELECT match_id, SUM(CAST(total_runs AS INTEGER)) AS match_runs
+  FROM deliveries
+  GROUP BY match_id
+);"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,2,hard,True,match,1.0360472000029404,0.5607140000065556,"SELECT batter,
+       100.0 * SUM(CASE WHEN CAST(batsman_runs AS INTEGER) IN (4,6) THEN CAST(batsman_runs AS INTEGER) ELSE 0 END) /
+       SUM(CAST(batsman_runs AS INTEGER)) AS boundary_percentage
+FROM deliveries
+GROUP BY batter
+HAVING SUM(CAST(batsman_runs AS INTEGER)) >= 500
+ORDER BY boundary_percentage DESC
+LIMIT 1;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,3,hard,False,mismatch,0.696426499998779,0.3986523999919882,"SELECT COUNT(*) AS num_players
+FROM (
+    SELECT batter, SUM(CAST(batsman_runs AS INTEGER)) AS total_runs
+    FROM deliveries
+    GROUP BY batter
+    HAVING total_runs >= 1000
+);"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,4,hard,False,mismatch,0.9269502000097418,0.2221568999957526,"SELECT bowler, COUNT(*) AS legal_deliveries
+FROM deliveries
+WHERE extras_type IS NULL OR extras_type NOT IN ('wide', 'no-ball')
+GROUP BY bowler
+ORDER BY legal_deliveries DESC
+LIMIT 1;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,5,hard,True,match,0.7358738999901107,0.8275824000011198,"SELECT batter, SUM(CAST(batsman_runs AS INTEGER)) AS runs
+FROM deliveries
+GROUP BY match_id, batter
+ORDER BY runs DESC
+LIMIT 1;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,6,hard,True,match,0.7445493000122951,0.0020767999958479777,"SELECT winner AS team, COUNT(*) AS wins
+FROM matches
+WHERE winner = team2
+GROUP BY winner
+ORDER BY wins DESC
+LIMIT 1;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,7,hard,False,mismatch,0.7281309000100009,0.15472560000489466,"SELECT SUM(CAST(total_runs AS INTEGER)) AS total_powerplay_runs
+FROM deliveries
+WHERE CAST(over AS INTEGER) BETWEEN 0 AND 5;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,8,hard,True,match,1.1666229000111343,0.5773042999935569,"SELECT batter, SUM(CAST(batsman_runs AS INTEGER)) AS total_runs
+FROM deliveries
+WHERE CAST(over AS INTEGER) BETWEEN 15 AND 19
+GROUP BY batter
+ORDER BY total_runs DESC
+LIMIT 1;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,9,brutal,False,mismatch,1.1970277999935206,0.4931975999934366,"SELECT
+    batter,
+    SUM(CAST(batsman_runs AS INTEGER)) * 100.0 /
+    COUNT(CASE WHEN extras_type NOT IN ('wide', 'no ball') THEN 1 END) AS strike_rate
+FROM deliveries
+GROUP BY batter
+HAVING SUM(CAST(batsman_runs AS INTEGER)) >= 300
+ORDER BY strike_rate DESC
+LIMIT 1;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,10,brutal,False,mismatch,1.5686018999986118,0.798265099991113,"SELECT bowler,
+       SUM(CAST(total_runs AS INTEGER)) / (SUM(CASE WHEN extras_type NOT IN ('wides','no balls') THEN 1 ELSE 0 END)/6.0) AS economy
+FROM deliveries
+GROUP BY bowler
+HAVING SUM(CASE WHEN extras_type NOT IN ('wides','no balls') THEN 1 ELSE 0 END) >= 1000
+ORDER BY economy ASC
+LIMIT 1;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,11,brutal,False,mismatch,1.5695830999902682,0.08911179999995511,"WITH bowler_stats AS (
+  SELECT
+    bowler,
+    SUM(CAST(total_runs AS INTEGER)) AS runs_conceded,
+    COUNT(*) AS wickets
+  FROM deliveries
+  WHERE is_wicket = '1'
+    AND dismissal_kind NOT IN ('run out','retired hurt','retired out','obstructing the field')
+  GROUP BY bowler
+  HAVING COUNT(*) >= 30
+)
+SELECT bowler, CAST(runs_conceded AS REAL)/wickets AS average
+FROM bowler_stats
+ORDER BY average ASC
+LIMIT 1;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,12,brutal,True,match,1.0682800999929896,0.5414622999960557,"SELECT season, batting_team, total_runs
+FROM (
+    SELECT m.season,
+           d.batting_team,
+           SUM(CAST(d.total_runs AS INTEGER)) AS total_runs,
+           RANK() OVER (PARTITION BY m.season ORDER BY SUM(CAST(d.total_runs AS INTEGER)) DESC) AS rnk
+    FROM deliveries d
+    JOIN matches m ON d.match_id = m.id
+    GROUP BY m.season, d.batting_team
+) t
+WHERE rnk = 1
+ORDER BY season;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,13,brutal,True,match,0.833428099998855,0.2724404000036884,"SELECT batter,
+       ROUND(SUM(CAST(batsman_runs AS INTEGER)) * 1.0 / COUNT(DISTINCT match_id), 2) AS avg_runs_per_match
+FROM deliveries
+GROUP BY batter
+HAVING COUNT(DISTINCT match_id) >= 30
+ORDER BY avg_runs_per_match DESC
+LIMIT 1;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,14,brutal,True,match,5.2909912999894,0.19985509999969508,"SELECT m.winner, d.second_innings_runs
+FROM (
+    SELECT match_id, batting_team, SUM(CAST(total_runs AS INTEGER)) AS second_innings_runs
+    FROM deliveries
+    WHERE inning = '2'
+    GROUP BY match_id, batting_team
+) d
+JOIN matches m ON m.id = d.match_id
+WHERE m.winner = d.batting_team
+ORDER BY d.second_innings_runs DESC
+LIMIT 1;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,15,brutal,True,match,5.210835499994573,0.05866589999641292,"SELECT bowler, COUNT(*) AS wicket_count
+FROM deliveries
+WHERE is_wicket = '1'
+  AND dismissal_kind NOT IN ('run out', 'retired hurt', 'retired out', 'obstructing the field')
+  AND CAST(over AS INTEGER) BETWEEN 15 AND 19
+GROUP BY bowler
+ORDER BY wicket_count DESC
+LIMIT 1;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,16,brutal,False,mismatch,4.726425400003791,0.28385660001367796,"SELECT
+    batter,
+    COUNT(*) AS balls_faced
+FROM
+    deliveries
+WHERE
+    batter IS NOT NULL
+GROUP BY
+    batter
+HAVING
+    SUM(CASE WHEN player_dismissed = batter THEN 1 ELSE 0 END) = 0
+ORDER BY
+    balls_faced DESC
+LIMIT 1;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,17,brutal,False,mismatch,2.9970819000009215,0.00966820000030566,"SELECT ROUND(100.0 * SUM(CASE WHEN toss_decision = 'field' AND toss_winner = winner THEN 1 ELSE 0 END) / COUNT(*), 2) AS percentage FROM matches;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,18,brutal,False,mismatch,6.584607800003141,0.002740399999311194,"WITH matches_2023 AS (
+  SELECT * FROM matches WHERE season = '2023'
+),
+team_matches AS (
+  SELECT team, COUNT(*) AS total_matches
+  FROM (
+    SELECT team1 AS team FROM matches_2023
+    UNION ALL
+    SELECT team2 AS team FROM matches_2023
+  ) t
+  GROUP BY team
+),
+team_wins AS (
+  SELECT winner AS team, COUNT(*) AS wins
+  FROM matches_2023
+  GROUP BY winner
+)
+SELECT tm.team,
+       ROUND(CAST(COALESCE(tw.wins,0) AS REAL) * 100.0 / tm.total_matches, 2) AS win_percentage
+FROM team_matches tm
+LEFT JOIN team_wins tw ON tm.team = tw.team
+WHERE tm.total_matches >= 5
+ORDER BY win_percentage DESC
+LIMIT 1;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,19,brutal,True,match,9.074731299988343,0.07195779999892693,"SELECT bowler, player_dismissed, COUNT(*) AS dismissal_count
+FROM deliveries
+WHERE is_wicket = '1' AND dismissal_kind <> 'run out'
+GROUP BY bowler, player_dismissed
+ORDER BY dismissal_count DESC
+LIMIT 1;"
+GPT-OSS-20B,GROQ,openai/gpt-oss-20b,20,brutal,False,mismatch,5.214981800003443,0.05969609999738168,"WITH first_innings AS (
+  SELECT
+    match_id,
+    SUM(CAST(total_runs AS INTEGER)) AS first_total,
+    MAX(batting_team) AS batting_team_first
+  FROM deliveries
+  WHERE inning = '1'
+  GROUP BY match_id
+)
+SELECT AVG(first_total) AS avg_first_innings_total
+FROM first_innings fi
+JOIN matches m ON fi.match_id = m.id
+WHERE m.winner <> fi.batting_team_first;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,1,hard,True,match,0.8332761000056053,0.04468269999779295,"SELECT 
+    (SELECT COALESCE(SUM(CAST(total_runs AS INTEGER)), 0) FROM deliveries) * 1.0 /
+    (SELECT COUNT(*) FROM matches) AS avg_runs_per_match;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,2,hard,False,mismatch,1.3273129999870434,0.1103197999909753,"SELECT batter,
+       ROUND(100.0 * boundary_runs / total_runs, 2) AS boundary_percentage
+FROM (
+    SELECT batter,
+           SUM(CAST(batsman_runs AS INTEGER)) AS total_runs,
+           SUM(CASE WHEN batsman_runs IN ('4','6') THEN CAST(batsman_runs AS INTEGER) ELSE 0 END) AS boundary_runs
+    FROM deliveries
+    GROUP BY batter
+    HAVING total_runs >= 500
+) 
+ORDER BY boundary_percentage DESC
+LIMIT 1;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,3,hard,True,match,0.9134101999952691,0.07081259999540634,"SELECT COUNT(*) 
+FROM (
+    SELECT batter
+    FROM deliveries
+    GROUP BY batter
+    HAVING SUM(CAST(batsman_runs AS INTEGER)) >= 1000
+);"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,4,hard,False,mismatch,1.705585500007146,0.10075850000430364,"SELECT bowler, COUNT(*) AS ball_count
+FROM deliveries
+WHERE extras_type IS NULL OR extras_type NOT IN ('wide', 'no ball', 'no_ball', 'wides', 'no-balls')
+GROUP BY bowler
+ORDER BY ball_count DESC
+LIMIT 1;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,5,hard,True,match,1.0655535999976564,0.14297680000890978,"SELECT batter, total_runs
+FROM (
+    SELECT batter, match_id, SUM(CAST(batsman_runs AS INTEGER)) AS total_runs
+    FROM deliveries
+    GROUP BY match_id, batter
+) 
+ORDER BY total_runs DESC
+LIMIT 1"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,6,hard,True,match,1.1646796999993967,0.07525219999661203,"SELECT d2.batting_team AS team, COUNT(*) AS wins
+FROM (
+    SELECT match_id, batting_team
+    FROM deliveries
+    WHERE inning = '2'
+    GROUP BY match_id
+) d2
+JOIN matches m ON m.id = d2.match_id
+WHERE m.winner = d2.batting_team
+GROUP BY d2.batting_team
+ORDER BY wins DESC
+LIMIT 1;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,7,hard,False,mismatch,0.7889147000096273,0.06597129999136087,"SELECT SUM(CAST(total_runs AS INTEGER)) AS powerplay_runs
+FROM deliveries
+WHERE CAST(over AS INTEGER) BETWEEN 0 AND 5;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,8,hard,True,match,0.8589651999936905,0.03586139999970328,"SELECT batter, SUM(CAST(batsman_runs AS INTEGER)) AS runs
+FROM deliveries
+WHERE CAST(over AS INTEGER) BETWEEN 15 AND 19
+GROUP BY batter
+ORDER BY runs DESC
+LIMIT 1;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,9,brutal,False,mismatch,1.2055999000003794,0.09052440000232309,"SELECT batter,
+       (SUM(CAST(batsman_runs AS INTEGER)) * 100.0) / NULLIF(SUM(CASE WHEN extras_type = 'wide' THEN 0 ELSE 1 END), 0) AS strike_rate
+FROM deliveries
+GROUP BY batter
+HAVING SUM(CAST(batsman_runs AS INTEGER)) >= 300
+ORDER BY strike_rate DESC
+LIMIT 1;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,10,brutal,False,mismatch,1.6483597999904305,0.12035080000350717,"SELECT
+    bowler,
+    (SUM(CAST(total_runs AS INTEGER)) * 6.0) / SUM(
+        CASE
+            WHEN extras_type IS NULL
+                 OR LOWER(extras_type) NOT IN ('wide', 'no ball', 'wides', 'no-balls')
+            THEN 1
+            ELSE 0
+        END
+    ) AS economy
+FROM deliveries
+GROUP BY bowler
+HAVING SUM(
+        CASE
+            WHEN extras_type IS NULL
+                 OR LOWER(extras_type) NOT IN ('wide', 'no ball', 'wides', 'no-balls')
+            THEN 1
+            ELSE 0
+        END
+    ) >= 1000
+ORDER BY economy ASC
+LIMIT 1;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,11,brutal,False,mismatch,1.4958130000013625,0.1010348999989219,"WITH bowler_stats AS (
+    SELECT
+        bowler,
+        SUM(CAST(total_runs AS INTEGER)) AS runs_conceded,
+        SUM(CASE
+                WHEN is_wicket = '1' AND dismissal_kind NOT IN ('run out', 'retired hurt', 'retired out', 'obstructing the field')
+                THEN 1 ELSE 0 END) AS wickets
+    FROM deliveries
+    GROUP BY bowler
+    HAVING wickets >= 30
+)
+SELECT
+    bowler,
+    ROUND(runs_conceded * 1.0 / wickets, 3) AS average
+FROM bowler_stats
+ORDER BY average ASC
+LIMIT 1;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,12,brutal,True,match,1.273569500001031,0.15919770000618882,"WITH team_runs AS (
+  SELECT m.season,
+         d.batting_team AS team,
+         SUM(CAST(d.total_runs AS INTEGER)) AS runs
+  FROM deliveries d
+  JOIN matches m ON d.match_id = m.id
+  GROUP BY m.season, d.batting_team
+),
+ranked AS (
+  SELECT season,
+         team,
+         runs,
+         ROW_NUMBER() OVER (PARTITION BY season ORDER BY runs DESC) AS rn
+  FROM team_runs
+)
+SELECT season, team, runs
+FROM ranked
+WHERE rn = 1
+ORDER BY season;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,13,brutal,True,match,0.8073678000073414,0.10540110000874847,"SELECT batter,
+       SUM(CAST(batsman_runs AS INTEGER)) * 1.0 / COUNT(DISTINCT match_id) AS avg_runs_per_match
+FROM deliveries
+GROUP BY batter
+HAVING COUNT(DISTINCT match_id) >= 30
+ORDER BY avg_runs_per_match DESC
+LIMIT 1;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,14,brutal,True,match,2.9893222999962745,0.0921851000020979,"SELECT m.winner AS winning_team, s.second_innings_total AS runs
+FROM (
+    SELECT match_id, SUM(CAST(total_runs AS INTEGER)) AS second_innings_total
+    FROM deliveries
+    WHERE inning = '2'
+    GROUP BY match_id
+) s
+JOIN matches m ON m.id = s.match_id
+WHERE m.winner = CASE
+    WHEN m.toss_decision = 'field' THEN m.toss_winner
+    ELSE CASE
+        WHEN m.toss_winner = m.team1 THEN m.team2
+        ELSE m.team1
+    END
+END
+ORDER BY s.second_innings_total DESC
+LIMIT 1;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,15,brutal,True,match,8.500032500000088,0.08376850000058766,"SELECT bowler, COUNT(*) AS wickets
+FROM deliveries
+WHERE CAST(over AS INTEGER) BETWEEN 15 AND 19
+  AND is_wicket = '1'
+  AND dismissal_kind NOT IN ('run out', 'retired hurt', 'retired out', 'obstructing the field')
+GROUP BY bowler
+ORDER BY wickets DESC
+LIMIT 1;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,16,brutal,True,match,4.009435899992241,0.13807180000003427,"SELECT d.batter AS batter, COUNT(*) AS balls_faced
+FROM deliveries d
+WHERE d.batter IS NOT NULL AND d.batter <> ''
+  AND d.batter NOT IN (
+    SELECT DISTINCT player_dismissed
+    FROM deliveries
+    WHERE player_dismissed IS NOT NULL AND player_dismissed <> ''
+  )
+GROUP BY d.batter
+ORDER BY balls_faced DESC
+LIMIT 1;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,17,brutal,True,match,2.954623300000094,0.001357900007860735,SELECT (100.0 * SUM(CASE WHEN toss_winner = winner AND toss_decision = 'field' THEN 1 ELSE 0 END) / COUNT(*)) AS percentage FROM matches;
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,18,brutal,False,mismatch,4.320656700001564,0.0024964000040199608,"WITH team_matches AS (
+    SELECT team1 AS team FROM matches WHERE season = '2023'
+    UNION ALL
+    SELECT team2 FROM matches WHERE season = '2023'
+),
+team_wins AS (
+    SELECT winner AS team FROM matches WHERE season = '2023' AND winner IS NOT NULL
+)
+SELECT
+    tm.team,
+    ROUND(100.0 * SUM(CASE WHEN tw.team IS NOT NULL THEN 1 ELSE 0 END) / COUNT(tm.team), 2) AS win_percentage
+FROM team_matches tm
+LEFT JOIN team_wins tw ON tm.team = tw.team
+GROUP BY tm.team
+HAVING COUNT(tm.team) >= 5
+ORDER BY win_percentage DESC
+LIMIT 1;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,19,brutal,False,mismatch,10.286921200007782,0.22876100000576116,"SELECT d.bowler AS bowler, d.player_dismissed AS batter, COUNT(*) AS dismissals
+FROM deliveries d
+WHERE d.is_wicket = '1' AND d.player_dismissed IS NOT NULL
+GROUP BY d.bowler, d.player_dismissed
+ORDER BY dismissals DESC
+LIMIT 1;"
+GPT-OSS-120B,GROQ,openai/gpt-oss-120b,20,brutal,False,mismatch,6.593186500002048,0.0809910999960266,"WITH first_innings AS (
+    SELECT
+        match_id,
+        SUM(CAST(total_runs AS INTEGER)) AS first_total,
+        MIN(batting_team) AS first_team
+    FROM deliveries
+    WHERE inning = '1'
+    GROUP BY match_id
+)
+SELECT AVG(first_total) AS average_first_innings_total
+FROM first_innings
+JOIN matches ON matches.id = first_innings.match_id
+WHERE matches.winner <> first_innings.first_team;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,1,hard,True,match,0.31331820000195876,0.05253169999923557,"SELECT 
+    SUM(CAST(d.total_runs AS REAL)) / COUNT(DISTINCT d.match_id) AS average_runs_per_match
+FROM 
+    deliveries d;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,2,hard,False,mismatch,0.5524652000021888,0.26960510000935756,"WITH batter_runs AS (
+    SELECT 
+        d.batter,
+        SUM(CAST(d.batsman_runs AS INTEGER)) AS total_runs,
+        SUM(CASE WHEN CAST(d.batsman_runs AS INTEGER) IN (4, 6) THEN CAST(d.batsman_runs AS INTEGER) ELSE 0 END) AS boundary_runs
+    FROM deliveries d
+    GROUP BY d.batter
+    HAVING SUM(CAST(d.batsman_runs AS INTEGER)) >= 500
+)
+SELECT 
+    br.batter,
+    ROUND(100.0 * br.boundary_runs / br.total_runs, 2) AS boundary_percentage
+FROM batter_runs br
+ORDER BY boundary_percentage DESC
+LIMIT 1;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,3,hard,False,mismatch,0.253330299994559,0.31163299999025185,"SELECT COUNT(DISTINCT T1.batter)
+FROM deliveries AS T1
+JOIN matches AS T2 ON T1.match_id = T2.id
+GROUP BY T1.batter
+HAVING SUM(T1.batsman_runs) >= 1000;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,4,hard,False,mismatch,0.2261556000012206,0.1493806000071345,"SELECT bowler, COUNT(*) AS ball_count FROM deliveries WHERE extras_type IS NULL OR extras_type NOT IN ('wide', 'noball') GROUP BY bowler ORDER BY ball_count DESC LIMIT 1"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,5,hard,True,match,0.23314389999723062,0.15251810000336263,"SELECT
+    d.batter,
+    SUM(CAST(d.batsman_runs AS INTEGER)) AS runs
+FROM
+    deliveries d
+GROUP BY
+    d.match_id,
+    d.batter
+ORDER BY
+    runs DESC
+LIMIT 1;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,6,hard,False,mismatch,0.30249560000083875,0.10099659999832511,"SELECT
+    d.batting_team AS team,
+    COUNT(*) AS wins
+FROM deliveries d
+JOIN matches m ON d.match_id = m.id
+WHERE d.inning = '1'
+  AND m.winner IS NOT NULL
+  AND m.winner <> d.batting_team
+GROUP BY d.batting_team
+ORDER BY wins DESC
+LIMIT 1;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,7,hard,False,mismatch,0.20975629999884404,0.08294000000751112,"SELECT SUM(CAST(total_runs AS INTEGER)) AS total_runs
+FROM deliveries
+WHERE CAST(over AS INTEGER) BETWEEN 0 AND 5;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,8,hard,True,match,0.28054920000431594,0.07133380000595935,"SELECT
+    d.batter,
+    SUM(CAST(d.batsman_runs AS INTEGER)) AS total_runs
+FROM
+    deliveries d
+WHERE
+    CAST(d.over AS INTEGER) BETWEEN 15 AND 19
+GROUP BY
+    d.batter
+ORDER BY
+    total_runs DESC
+LIMIT 1;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,9,brutal,False,mismatch,0.5079295000032289,0.15526099999260623,"WITH batter_stats AS (
+    SELECT
+        d.batter,
+        SUM(CASE WHEN d.extras_type IS NULL OR d.extras_type = '' THEN CAST(d.batsman_runs AS INTEGER) ELSE 0 END) AS runs_off_bat,
+        SUM(CASE WHEN d.extras_type IS NULL OR d.extras_type = '' THEN 1 ELSE 0 END) AS legal_balls
+    FROM deliveries d
+    GROUP BY d.batter
+    HAVING SUM(CASE WHEN d.extras_type IS NULL OR d.extras_type = '' THEN CAST(d.batsman_runs AS INTEGER) ELSE 0 END) >= 300
+)
+SELECT
+    batter,
+    (runs_off_bat * 100.0) / legal_balls AS strike_rate
+FROM batter_stats
+ORDER BY strike_rate DESC
+LIMIT 1;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,10,brutal,False,mismatch,0.3250241000059759,0.14270029999897815,"SELECT 
+    d.bowler,
+    SUM(CAST(d.total_runs AS REAL)) / (COUNT(*) / 6.0) AS economy
+FROM 
+    deliveries d
+WHERE 
+    d.extras_type IS NULL OR d.extras_type NOT IN ('wide', 'noball')
+GROUP BY 
+    d.bowler
+HAVING 
+    COUNT(*) >= 1000
+ORDER BY 
+    economy ASC
+LIMIT 1;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,11,brutal,False,mismatch,0.40017000000807457,0.0629112000024179,"SELECT 
+    d.bowler,
+    SUM(CAST(d.total_runs AS REAL)) / COUNT(d.player_dismissed) AS bowling_average
+FROM 
+    deliveries d
+WHERE 
+    d.is_wicket = '1'
+    AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'retired out', 'obstructing the field')
+GROUP BY 
+    d.bowler
+HAVING 
+    COUNT(d.player_dismissed) >= 30
+ORDER BY 
+    bowling_average ASC
+LIMIT 1;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,12,brutal,True,match,0.41630489999079145,0.2090102000074694,"WITH team_runs AS (
+    SELECT
+        m.season,
+        d.batting_team AS team,
+        SUM(CAST(d.total_runs AS INTEGER)) AS total_runs
+    FROM deliveries d
+    JOIN matches m ON d.match_id = m.id
+    GROUP BY m.season, d.batting_team
+),
+ranked AS (
+    SELECT
+        season,
+        team,
+        total_runs,
+        ROW_NUMBER() OVER (PARTITION BY season ORDER BY total_runs DESC) AS rn
+    FROM team_runs
+)
+SELECT
+    season,
+    team,
+    total_runs
+FROM ranked
+WHERE rn = 1
+ORDER BY season;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,13,brutal,True,match,5.432867299998179,0.15123220000532456,"SELECT 
+    d.batter,
+    SUM(CAST(d.batsman_runs AS INTEGER)) * 1.0 / COUNT(DISTINCT d.match_id) AS average_runs_per_match
+FROM deliveries d
+GROUP BY d.batter
+HAVING COUNT(DISTINCT d.match_id) >= 30
+ORDER BY average_runs_per_match DESC
+LIMIT 1;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,14,brutal,False,mismatch,8.434925000008661,0.059276100000715815,"SELECT
+  m.winner AS winning_team,
+  d.total_runs AS runs
+FROM matches m
+JOIN deliveries d ON m.id = d.match_id
+WHERE m.winner IS NOT NULL
+  AND m.winner != m.toss_winner
+  AND d.inning = '2'
+ORDER BY CAST(d.total_runs AS INTEGER) DESC
+LIMIT 1;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,15,brutal,True,match,2.3540179999981774,0.06697490000806283,"SELECT 
+    d.bowler,
+    COUNT(*) AS wicket_count
+FROM 
+    deliveries d
+WHERE 
+    d.is_wicket = '1'
+    AND d.over IN ('15', '16', '17', '18', '19')
+    AND d.dismissal_kind NOT IN ('run out', 'retired hurt', 'retired out', 'obstructing the field')
+GROUP BY 
+    d.bowler
+ORDER BY 
+    wicket_count DESC
+LIMIT 1;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,16,brutal,False,"gen_error: RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kdg8cywef0wb12apv433fby3` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Used 897, Requested 134. Please try again in 1.859999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}",,,
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,17,brutal,True,match,2.3449503000010736,0.003737799997907132,"SELECT 
+  CAST(SUM(CASE WHEN m.toss_decision = 'field' AND m.winner = m.toss_winner THEN 1 ELSE 0 END) AS FLOAT) * 100 / COUNT(*) AS percentage
+FROM matches m;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,18,brutal,False,mismatch,3.8990097999922,0.003075499989790842,"WITH team_stats AS (
+    SELECT 
+        CASE 
+            WHEN m.team1 = m.winner THEN m.team1
+            WHEN m.team2 = m.winner THEN m.team2
+        END AS team,
+        COUNT(*) AS total_matches,
+        SUM(CASE WHEN m.winner IS NOT NULL THEN 1 ELSE 0 END) AS wins
+    FROM matches m
+    WHERE m.season = '2023'
+      AND m.winner IS NOT NULL
+    GROUP BY 
+        CASE 
+            WHEN m.team1 = m.winner THEN m.team1
+            WHEN m.team2 = m.winner THEN m.team2
+        END
+),
+team_totals AS (
+    SELECT 
+        CASE 
+            WHEN m.team1 = m.winner THEN m.team1
+            WHEN m.team2 = m.winner THEN m.team2
+            ELSE m.team1
+        END AS team,
+        COUNT(*) AS total_matches
+    FROM matches m
+    WHERE m.season = '2023'
+    GROUP BY 
+        CASE 
+            WHEN m.team1 = m.winner THEN m.team1
+            WHEN m.team2 = m.winner THEN m.team2
+            ELSE m.team1
+        END
+)
+SELECT 
+    ts.team,
+    ROUND(100.0 * ts.wins / tt.total_matches, 2) AS win_percentage
+FROM team_stats ts
+JOIN team_totals tt ON ts.team = tt.team
+WHERE tt.total_matches >= 5
+ORDER BY win_percentage DESC
+LIMIT 1;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,19,brutal,False,mismatch,7.388931999987108,0.04119469999568537,"SELECT
+    d.bowler,
+    d.player_dismissed,
+    COUNT(*) AS dismissal_count
+FROM deliveries d
+WHERE d.is_wicket = '1'
+  AND d.player_dismissed IS NOT NULL
+GROUP BY d.bowler, d.player_dismissed
+ORDER BY dismissal_count DESC
+LIMIT 1;"
+Qwen-3.8-27B,GROQ,qwen/qwen3.8-27b,20,brutal,False,mismatch,9.392682199992123,0.03926450001017656,"SELECT AVG(CAST(d.total_runs AS INTEGER))
+FROM deliveries d
+JOIN matches m ON d.match_id = m.id
+WHERE d.inning = '1'
+  AND m.winner = d.bowling_team;"
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,1,hard,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,2,hard,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,3,hard,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,4,hard,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,5,hard,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,6,hard,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,7,hard,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,8,hard,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,9,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,10,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,11,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,12,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,13,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,14,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,15,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,16,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,17,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,18,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,19,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-3.3-70B,GROQ,llama-3.3-70b-versatile,20,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,1,hard,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,2,hard,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,3,hard,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,4,hard,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,5,hard,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,6,hard,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,7,hard,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,8,hard,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,9,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,10,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,11,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,12,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,13,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,14,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,15,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,16,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,17,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,18,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,19,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,
+Llama-4-Scout-17B,GROQ,meta-llama/llama-4-scout-17b-16e-instruct,20,brutal,False,"gen_error: NotFoundError: Error code: 404 - {'error': {'message': 'The model `meta-llama/llama-4-scout-17b-16e-instruct` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}",,,

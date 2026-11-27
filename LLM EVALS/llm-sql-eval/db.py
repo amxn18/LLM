@@ -9,9 +9,9 @@ import sqlite3
 from datetime import datetime
 
 
-MATCHES_CSV = "matches.csv"
-DELIVERIES_CSV = "deliveries.csv"
-DB_PATH = "ipl_db.sqlite3"
+MATCHES_CSV = "data/matches.csv"
+DELIVERIES_CSV = "data/deliveries.csv"
+DB_PATH = "data/ipl_db.sqlite3"
 
 YEARS = {2021, 2022, 2023, 2024}
 
