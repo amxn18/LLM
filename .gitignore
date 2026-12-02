@@ -4,3 +4,4 @@ venv
 .venv
 .indices
 __pycache__
+uv.lock
