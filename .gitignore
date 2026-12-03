@@ -5,3 +5,9 @@ venv
 .indices
 __pycache__
 uv.lock
+.venv312
+.venv-test
+.venv-old
+.venv-check
+.vscode
+chroma_store
