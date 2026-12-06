@@ -1,0 +1,242 @@
+[
+    {
+        "id": "f001",
+        "query": "what is vibe testing and why isn't it enough for deploying an llm app?",
+        "metrics": {
+            "Faithfulness": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output is completely faithful to the retrieval context with no contradictions detected."
+            },
+            "Answer Relevancy": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the output directly and comprehensively addresses both parts of the input regarding what vibe testing is and why it is insufficient for deploying LLM applications without including any irrelevant information."
+            }
+        }
+    },
+    {
+        "id": "f002",
+        "query": "what is the mmlu benchmark?",
+        "metrics": {
+            "Faithfulness": {
+                "score": 0.8571428571428571,
+                "success": true,
+                "reason": "The score is 0.86 because the actual output incorrectly assumes that the original MMLU also had 10 options, whereas the context only specifies this for MMLU Pro."
+            },
+            "Answer Relevancy": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output directly and accurately addresses the input without including any irrelevant statements."
+            }
+        }
+    },
+    {
+        "id": "f003",
+        "query": "how did mmlu pro improve on the original mmlu?",
+        "metrics": {
+            "Faithfulness": {
+                "score": 0.8333333333333334,
+                "success": true,
+                "reason": "The score is 0.83 because the actual output incorrectly claims that a human performance baseline was added, whereas the context explicitly states that no human baseline was provided in the MMLU Pro paper."
+            },
+            "Answer Relevancy": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output directly and accurately addresses the input without including any irrelevant statements. Excellent job!"
+            }
+        }
+    },
+    {
+        "id": "f004",
+        "query": "can you give a real-world example of an llm application failing badly?",
+        "metrics": {
+            "Faithfulness": {
+                "score": 0.9,
+                "success": true,
+                "reason": "The score is 0.90 because the actual output mentions that the man explicitly asked the chatbot to explain the bereavement fare policy, whereas the context only states that he was searching for a bereavement fare without mentioning any such request."
+            },
+            "Answer Relevancy": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output directly and accurately addresses the input without including any irrelevant statements."
+            }
+        }
+    },
+    {
+        "id": "f005",
+        "query": "what is drift and why does it matter after deployment?",
+        "metrics": {
+            "Faithfulness": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output is completely faithful to the retrieval context with no contradictions found."
+            },
+            "Answer Relevancy": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the output directly and comprehensively addresses both parts of the input question without any irrelevant information. Great job!"
+            }
+        }
+    },
+    {
+        "id": "f006",
+        "query": "why do we use an llm as a judge instead of simple string matching?",
+        "metrics": {
+            "Faithfulness": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output is completely faithful to the retrieval context with no contradictions detected. Great job!"
+            },
+            "Answer Relevancy": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the output directly and comprehensively addresses the input regarding why LLM judges are used over string matching without any irrelevant information."
+            }
+        }
+    },
+    {
+        "id": "f007",
+        "query": "how does sampling work in online evaluation?",
+        "metrics": {
+            "Faithfulness": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output is completely faithful to the retrieval context with no contradictions found. Great job!"
+            },
+            "Answer Relevancy": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the output directly and comprehensively addresses the question about how sampling works in online evaluation without including any irrelevant information."
+            }
+        }
+    },
+    {
+        "id": "f008",
+        "query": "what are computed and captured signals in online eval?",
+        "metrics": {
+            "Faithfulness": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output is completely faithful to the retrieval context with no contradictions found. Great job!"
+            },
+            "Answer Relevancy": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the response directly and accurately addresses the input without containing any irrelevant statements."
+            }
+        }
+    },
+    {
+        "id": "f009",
+        "query": "what does it mean for a benchmark to get saturated?",
+        "metrics": {
+            "Faithfulness": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output is completely faithful to the retrieval context with no contradictions found. Great job!"
+            },
+            "Answer Relevancy": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output directly and accurately addresses the input without including any irrelevant statements."
+            }
+        }
+    },
+    {
+        "id": "f010",
+        "query": "how are safety issues like toxicity evaluated differently from quality issues?",
+        "metrics": {
+            "Faithfulness": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output is completely faithful to the retrieval context with no contradictions found. Great job!"
+            },
+            "Answer Relevancy": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output directly and accurately addresses the input without including any irrelevant statements."
+            }
+        }
+    },
+    {
+        "id": "f011",
+        "query": "does training on more data always make an llm more knowledgeable?",
+        "metrics": {
+            "Faithfulness": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output is completely faithful to the retrieval context with no contradictions present!"
+            },
+            "Answer Relevancy": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output directly and accurately addresses the input question without including any irrelevant information."
+            }
+        }
+    },
+    {
+        "id": "f012",
+        "query": "what information should i store when logging production conversations?",
+        "metrics": {
+            "Faithfulness": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output is completely faithful to the retrieval context with no contradictions found. Great job!"
+            },
+            "Answer Relevancy": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output directly and comprehensively addresses the input without including any irrelevant information."
+            }
+        }
+    },
+    {
+        "id": "f013",
+        "query": "how can thumbs up and thumbs down signals help build a golden dataset?",
+        "metrics": {
+            "Faithfulness": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output is completely faithful to the retrieval context with no contradictions found."
+            },
+            "Answer Relevancy": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the response directly and accurately addresses the input without including any irrelevant statements. Excellent work!"
+            }
+        }
+    },
+    {
+        "id": "f014",
+        "query": "how does a step-by-step prompt help an llm solve a math problem?",
+        "metrics": {
+            "Faithfulness": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output is completely faithful to the retrieval context with no contradictions found. Great job!"
+            },
+            "Answer Relevancy": {
+                "score": 0.75,
+                "success": true,
+                "reason": "The score is 0.75 because while the output partially addresses how step-by-step prompts help solve math problems, it includes multiple irrelevant statements and misconceptions regarding decoding temperature."
+            }
+        }
+    },
+    {
+        "id": "f015",
+        "query": "what are computed and captured signals in online evaluation?",
+        "metrics": {
+            "Faithfulness": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the actual output is completely faithful to the retrieval context with no contradictions detected. Great job!"
+            },
+            "Answer Relevancy": {
+                "score": 1.0,
+                "success": true,
+                "reason": "The score is 1.00 because the output directly and comprehensively answers the question about computed and captured signals in online evaluation without any irrelevant information."
+            }
+        }
+    }
+]
