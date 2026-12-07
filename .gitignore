@@ -12,3 +12,4 @@ uv.lock
 .vscode
 chroma_store
 .deepeval
+langsmith
